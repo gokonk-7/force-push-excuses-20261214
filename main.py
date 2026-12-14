@@ -70,6 +70,11 @@ SCORES = [
 
 
 def score(index):
+    """Weighted rubric total for candidate `index` (max 10.0).
+
+    Totals: winner 9.80, reflog 7.90, auto-approve 8.00,
+    context-window 8.60, temperature 7.55, stock excuse 6.65.
+    """
     return sum(WEIGHTS[k] * v for k, v in SCORES[index].items())
 
 
@@ -86,6 +91,12 @@ def main():
         raise SystemExit("entry fails length gate: %d chars" % len(line))
     if not line.strip() or "\n" in line or "\r" in line:
         raise SystemExit("entry is not one non-empty line")
+    # Brief check: criterion 1 wants the force-push, main and the
+    # Friday timing all recognisable in the line itself.
+    lowered = line.lower()
+    for term in ("force-push", "main", "friday"):
+        if term not in lowered:
+            raise SystemExit("entry misses brief term: %s" % term)
     line.encode("utf-8")
     out_dir = os.environ.get("OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
